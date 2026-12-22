@@ -22,6 +22,8 @@ final class WP_Stub {
 	public static array $http = array();
 	/** Requests made: address and arguments. */
 	public static array $requests = array();
+	/** The WordPress the site runs. */
+	public static string $wp_version = '7.2';
 	/** Post types a visitor can open on the site. */
 	public static array $viewable_post_types = array( 'post', 'page' );
 	/** Ids of password-protected posts whose password the visitor has given. */
@@ -43,6 +45,7 @@ final class WP_Stub {
 		self::$requests      = array();
 		self::$viewable_post_types = array( 'post', 'page' );
 		self::$passwords_given     = array();
+		self::$wp_version          = '7.2';
 	}
 }
 
@@ -227,6 +230,10 @@ function get_file_data( string $file, array $headers ): array {
 		$data[ $key ] = $found ? trim( $match[1] ) : '';
 	}
 	return $data;
+}
+
+function get_bloginfo( string $show = '' ): string {
+	return 'version' === $show ? WP_Stub::$wp_version : '';
 }
 
 function get_plugin_data( string $file, bool $markup = true, bool $translate = true ): array {

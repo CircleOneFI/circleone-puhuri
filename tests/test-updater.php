@@ -47,6 +47,77 @@ test(
 	}
 );
 
+/**
+ * The plugin as it is installed on a site: its main file's path, with the
+ * readme.txt of the zip beside it. The headers are what WordPress has read
+ * from the main file and hands to the update check.
+ */
+function an_installed_plugin( string $readme ): string {
+	$folder = sys_get_temp_dir() . '/puhuri-test-' . getmypid() . '/circleone-puhuri';
+	if ( ! is_dir( $folder ) ) {
+		mkdir( $folder, 0700, true );
+		register_shutdown_function(
+			static function () use ( $folder ): void {
+				unlink( $folder . '/readme.txt' );
+				rmdir( $folder );
+				rmdir( dirname( $folder ) );
+			}
+		);
+	}
+	file_put_contents( $folder . '/readme.txt', $readme );
+	return $folder . '/circleone-puhuri.php';
+}
+
+const INSTALLED_HEADERS = array(
+	'RequiresWP'  => '7.2',
+	'RequiresPHP' => '8.4',
+);
+
+test(
+	'updater: the offer says which WordPress and PHP the plugin needs and which WordPress it is tested with',
+	function (): void {
+		WP_Stub::$http = array( release_response() );
+		$plugin        = an_installed_plugin( "=== Plugin ===\nRequires at least: 7.2\nTested up to:      7.2\nStable tag: 0.2.0\n" );
+
+		$update = ( new GitHub_Updater( $plugin, TEST_REPO ) )->check( false, INSTALLED_HEADERS, TEST_PLUGIN_BASE );
+
+		assert_same( '7.2', $update['requires'] );
+		assert_same( '8.4', $update['requires_php'] );
+		assert_same( '7.2', $update['tested'] );
+	}
+);
+
+test(
+	'updater: "Tested up to 7.2" covers the patch releases of 7.2 and nothing newer',
+	function (): void {
+		$plugin = an_installed_plugin( "=== Plugin ===\nTested up to: 7.2\n" );
+		$tested = static function ( string $running ) use ( $plugin ): string {
+			WP_Stub::$transients = array();
+			WP_Stub::$http       = array( release_response() );
+			WP_Stub::$wp_version = $running;
+			return ( new GitHub_Updater( $plugin, TEST_REPO ) )->check( false, INSTALLED_HEADERS, TEST_PLUGIN_BASE )['tested'];
+		};
+
+		// WordPress compares the two numbers as they are, so 7.2 alone would count as untested on 7.2.1.
+		assert_same( '7.2.1', $tested( '7.2.1' ) );
+		assert_same( '7.2.1', $tested( '7.2.1-RC1' ) );
+		assert_same( '7.2', $tested( '7.2' ) );
+		assert_same( '7.2', $tested( '7.3' ) );
+		assert_same( '7.2', $tested( '7.20' ) );
+	}
+);
+
+test(
+	'updater: an installed plugin without a readme.txt or version headers gets an offer without them',
+	function (): void {
+		WP_Stub::$http = array( release_response() );
+
+		$update = updater()->check( false, array(), TEST_PLUGIN_BASE );
+
+		assert_same( array( 'slug', 'version', 'url', 'package' ), array_keys( $update ) );
+	}
+);
+
 test(
 	'updater: leaves other plugins hosted on GitHub alone',
 	function (): void {
@@ -237,8 +308,22 @@ test(
 		assert_same( '0.2.0', $info->version );
 		assert_same( TEST_PACKAGE, $info->download_link );
 		assert_same( '8.4', $info->requires_php );
+		assert_same( '7.2', $info->requires );
 		assert_same( '<p>Fixed the &lt;player&gt;.</p>', $info->sections['changelog'] );
 		assert_same( '<p>Adds a &lt;Listen&gt; button.</p>', $info->sections['description'] );
+	}
+);
+
+test(
+	'details: the "View details" window says which WordPress the plugin is tested with',
+	function (): void {
+		WP_Stub::$http = array( release_response() );
+		$plugin        = an_installed_plugin( "=== Plugin ===\nTested up to: 7.2\n" );
+
+		$info = ( new GitHub_Updater( $plugin, TEST_REPO ) )->details( false, 'plugin_information', (object) array( 'slug' => 'circleone-puhuri' ) );
+
+		assert_same( '7.2', $info->tested );
+		assert_same( '8.4', $info->requires_php );
 	}
 );
 
