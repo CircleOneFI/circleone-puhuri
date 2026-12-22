@@ -117,13 +117,15 @@ The icons are drawn as CSS background images, so a replacement icon needs its co
 |---|---|
 | `200 {"url": ...}` | address of the audio |
 | `400 puhuri_no_text` | nothing to read, for example Include matches nothing |
-| `404 puhuri_post_not_found` | the post does not exist or is not published |
+| `404 puhuri_post_not_found` | the post does not exist, or this visitor cannot open it (see below) |
 | `500 puhuri_not_configured` | `PUHURI_API_KEY` is missing |
 | `502 puhuri_invalid_license` | the service did not accept the key |
 | `502 puhuri_quota_exceeded` | the license's quota is used up |
 | `502 puhuri_service_error` | the service did not answer or answered with an error |
 
-The route takes only the ID of a published post. The Include and Exclude settings are read from the block saved in the post, never from the request, so a visitor cannot have the site read text of their own. The license key stays on the server and never reaches the browser.
+The route takes only the ID of a post, and reads it only when the visitor could open it on the site: the post is published, its post type has pages of its own, and if it is protected with a password, the visitor has given the password. Everything else gets the same 404.
+
+The Include and Exclude settings are read from the block saved in the post, never from the request, so a visitor cannot have the site read text of their own. The license key stays on the server and never reaches the browser.
 
 ## Counting plays
 

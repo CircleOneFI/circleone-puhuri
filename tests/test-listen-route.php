@@ -87,6 +87,58 @@ test(
 );
 
 test(
+	'listen: a published post of a type visitors cannot open is not found, and nothing is sent',
+	function (): void {
+		the_site_has_a_license_key();
+
+		foreach ( array( 'wp_block', 'wp_navigation', 'form_message' ) as $post_type ) {
+			assert_error( 'puhuri_post_not_found', 404, ask_for_audio( a_post( '<p>Ei sivuilla.</p>', array( 'post_type' => $post_type ) ) ) );
+		}
+		assert_same( array(), WP_Stub::$requests );
+	}
+);
+
+test(
+	'listen: a published post of a public custom type is read',
+	function (): void {
+		the_site_has_a_license_key();
+		the_service_answers( 200, array( 'url' => 'https://audio.example/event' ) );
+		WP_Stub::$viewable_post_types[] = 'event';
+
+		$result = ask_for_audio( a_post( '<p>Tapahtuma.</p>', array( 'post_type' => 'event' ) ) );
+
+		assert_same( array( 'url' => 'https://audio.example/event' ), $result );
+	}
+);
+
+test(
+	'listen: a password-protected post is not found without the password, and nothing is sent',
+	function (): void {
+		the_site_has_a_license_key();
+
+		$result = ask_for_audio( a_post( '<p>Vain salasanalla.</p>', array( 'post_password' => 'salasana' ) ) );
+
+		assert_error( 'puhuri_post_not_found', 404, $result );
+		assert_same( array(), WP_Stub::$requests );
+	}
+);
+
+test(
+	'listen: a password-protected post is read for a visitor who has given the password',
+	function (): void {
+		the_site_has_a_license_key();
+		the_service_answers( 200, array( 'url' => 'https://audio.example/protected' ) );
+		$post_id                    = a_post( '<p>Vain salasanalla.</p>', array( 'post_password' => 'salasana' ) );
+		WP_Stub::$passwords_given[] = $post_id;
+
+		$result = ask_for_audio( $post_id );
+
+		assert_same( array( 'url' => 'https://audio.example/protected' ), $result );
+		assert_same( 'Vain salasanalla.', sent()['text'] );
+	}
+);
+
+test(
 	'listen: without a license key the route says the service is not configured, and nothing is sent',
 	function (): void {
 		assert_error( 'puhuri_not_configured', 500, ask_for_audio( a_post( '<p>Hei.</p>' ) ) );

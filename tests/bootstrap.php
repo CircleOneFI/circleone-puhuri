@@ -22,6 +22,10 @@ final class WP_Stub {
 	public static array $http = array();
 	/** Requests made: address and arguments. */
 	public static array $requests = array();
+	/** Post types a visitor can open on the site. */
+	public static array $viewable_post_types = array( 'post', 'page' );
+	/** Ids of password-protected posts whose password the visitor has given. */
+	public static array $passwords_given = array();
 
 	/**
 	 * Clears everything a test may have set. Hooks the plugin file added when
@@ -37,6 +41,8 @@ final class WP_Stub {
 		self::$transients    = array();
 		self::$http          = array();
 		self::$requests      = array();
+		self::$viewable_post_types = array( 'post', 'page' );
+		self::$passwords_given     = array();
 	}
 }
 
@@ -57,9 +63,11 @@ class WP_Error {
 }
 
 class WP_Post {
-	public int $ID             = 0;
-	public string $post_status = 'publish';
-	public string $post_content = '';
+	public int $ID               = 0;
+	public string $post_status   = 'publish';
+	public string $post_type     = 'post';
+	public string $post_password = '';
+	public string $post_content  = '';
 
 	public function __construct( array $fields = array() ) {
 		foreach ( $fields as $name => $value ) {
@@ -134,6 +142,18 @@ function plugin_basename( string $file ): string {
 
 function get_post( mixed $id ): ?WP_Post {
 	return WP_Stub::$posts[ (int) $id ] ?? null;
+}
+
+function is_post_type_viewable( mixed $post_type ): bool {
+	return in_array( $post_type, WP_Stub::$viewable_post_types, true );
+}
+
+/**
+ * As WordPress: a post with a password needs it until the visitor's browser
+ * carries the cookie that giving the password sets.
+ */
+function post_password_required( WP_Post $post ): bool {
+	return '' !== $post->post_password && ! in_array( $post->ID, WP_Stub::$passwords_given, true );
 }
 
 function setup_postdata( WP_Post $post ): bool {

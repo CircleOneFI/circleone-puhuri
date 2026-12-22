@@ -279,7 +279,15 @@ function puhuri_post_language( WP_Post $post ) {
  */
 function puhuri_audio_route( WP_REST_Request $request ) {
 	$post = get_post( $request['post'] );
-	if ( ! $post || 'publish' !== $post->post_status ) {
+	// Only what this visitor can open on the site is read: a published post of
+	// a viewable type (not patterns, menus and other hidden types), and a
+	// password-protected post only once the visitor has given its password.
+	// The button's request carries the cookie that giving the password sets.
+	$readable = $post
+		&& 'publish' === $post->post_status
+		&& is_post_type_viewable( $post->post_type )
+		&& ! post_password_required( $post );
+	if ( ! $readable ) {
 		return new WP_Error(
 			'puhuri_post_not_found',
 			__( 'Post not found.', 'circleone-puhuri' ),
