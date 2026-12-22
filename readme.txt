@@ -4,7 +4,7 @@ Tags:              block, tts, audio, accessibility
 Requires at least: 7.2
 Requires PHP:      8.4
 Tested up to:      7.2
-Stable tag:        0.2.1
+Stable tag:        0.2.2
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,9 @@ Puhuri is a paid service of CircleOne. The button works only on a site that has 
 If the site has the earlier Puhuri Blocks plugin, deactivate it before activating this one and delete it afterwards. Blocks already on pages keep working.
 
 == Changelog ==
+
+= 0.2.2 =
+* WordPress's Updates page and the "View details" window now show which WordPress and PHP the plugin requires and which WordPress it is tested with.
 
 = 0.2.1 =
 * Security: the listen route reads a post only when the visitor could open it on the site. A password-protected post is read only for a visitor who has given the password, and published content of types that have no pages of their own, such as synced patterns and menus, is not read at all.
