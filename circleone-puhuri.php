@@ -3,7 +3,7 @@
  * Plugin Name:       CircleOne Puhuri Text to Speech
  * Plugin URI:        https://github.com/CircleOneFI/circleone-puhuri
  * Description:       Adds a Listen button that reads the post aloud with the Puhuri text-to-speech service. Requires a Puhuri license key.
- * Version:           0.2.0
+ * Version:           0.2.1
  * Requires at least: 7.2
  * Requires PHP:      8.4
  * Author:            CircleOne
