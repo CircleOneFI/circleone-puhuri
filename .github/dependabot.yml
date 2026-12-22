@@ -1,0 +1,29 @@
+# Version updates for the npm packages (the build tools and the WordPress
+# packages the block is built against) and the GitHub Actions the workflows
+# use. A new version is proposed two days after it was published at the
+# earliest, so a bad release has time to be noticed.
+#
+# The cooldown does not delay security updates. Those come from the repository
+# settings (Dependabot alerts and Dependabot security updates) and are opened
+# as soon as an advisory is published.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 2
+    commit-message:
+      prefix: chore
+      include: scope
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 2
+    commit-message:
+      prefix: chore
+      include: scope

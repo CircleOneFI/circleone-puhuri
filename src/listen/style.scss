@@ -1,0 +1,271 @@
+/**
+ * Styles applied both on the front of the site and in the editor.
+ *
+ * Everything tunable is exposed as a --puhuri-* custom property on the block
+ * root: a theme overrides any of them without touching these rules, e.g.:
+ *
+ *   .wp-block-puhuri-listen {
+ *     --puhuri-color: #c00;
+ *     --puhuri-icon-play: url(own.svg);
+ *   }
+ *
+ * Icons are Phosphor SVGs (src/listen/icons/, MIT license) applied as CSS
+ * background images through the --puhuri-icon-* variables.
+ */
+
+// The specificity rule compares the hover, focus and disabled states of
+// different controls. They never meet on one element in a conflicting way.
+/* stylelint-disable no-descending-specificity */
+
+.wp-block-puhuri-listen {
+	--puhuri-color: currentcolor; // borders, progress, thumb, focus ring
+	--puhuri-icon-size: 24px;
+	--puhuri-play-icon-size: 1rem;
+	--puhuri-icon-play: url(./icons/play-fill.svg);
+	--puhuri-icon-pause: url(./icons/pause-fill.svg);
+	--puhuri-icon-back: url(./icons/arrow-counter-clockwise-bold.svg);
+	--puhuri-icon-forward: url(./icons/arrow-clockwise-bold.svg);
+	--puhuri-icon-volume: url(./icons/speaker-high-fill.svg);
+	--puhuri-icon-muted: url(./icons/speaker-x-fill.svg);
+	--puhuri-icon-loading: url(./icons/circle-notch-bold.svg);
+	--puhuri-border-width: 2px;
+	--puhuri-radius: 9999px;
+	--puhuri-gap: 0.75em;
+	--puhuri-button-padding: 0.25em 1.25em 0.25em 0.25em;
+	--puhuri-circle-padding: 0.5rem;
+	--puhuri-hover-opacity: 0.7;
+	--puhuri-focus-width: 2px;
+	--puhuri-focus-offset: 2px;
+	--puhuri-track-height: 5px;
+	--puhuri-track-color: rgba(128, 128, 128, 0.3);
+	--puhuri-thumb-size: 16px;
+
+	.puhuri-icon {
+		display: inline-block;
+		width: var(--puhuri-icon-size);
+		height: var(--puhuri-icon-size);
+		background: center / contain no-repeat;
+		background-image: var(--puhuri-icon);
+		flex-shrink: 0;
+	}
+
+	.puhuri-icon--play {
+		--puhuri-icon: var(--puhuri-icon-play);
+	}
+
+	.puhuri-icon--pause {
+		--puhuri-icon: var(--puhuri-icon-pause);
+	}
+
+	.puhuri-icon--rotate-ccw {
+		--puhuri-icon: var(--puhuri-icon-back);
+	}
+
+	.puhuri-icon--rotate-cw {
+		--puhuri-icon: var(--puhuri-icon-forward);
+	}
+
+	.puhuri-icon--volume-2 {
+		--puhuri-icon: var(--puhuri-icon-volume);
+	}
+
+	.puhuri-icon--volume-x {
+		--puhuri-icon: var(--puhuri-icon-muted);
+	}
+
+	// Spinner shown inside the play circle while the audio URL is fetched.
+	.puhuri-icon--loader {
+		--puhuri-icon: var(--puhuri-icon-loading);
+		animation: puhuri-spin 2s linear infinite;
+
+		@media ( prefers-reduced-motion: reduce ) {
+			animation: none;
+		}
+	}
+
+	// Initial state: circled play icon + label.
+	.puhuri-listen__button {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--puhuri-gap);
+		padding: var(--puhuri-button-padding);
+		border: 0;
+		border-radius: var(--puhuri-radius); // round like the icon, also when the theme adds its own border or background
+		background: none;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+
+		&:hover:not(:disabled) {
+			opacity: var(--puhuri-hover-opacity);
+		}
+
+		// Disabled only while loading (the spinner turns): dimmed, without the
+		// track-coloured disabled style of the player buttons.
+		&:disabled {
+			cursor: default;
+			opacity: var(--puhuri-hover-opacity);
+		}
+	}
+
+	.puhuri-listen__button-icon {
+		width: var(--puhuri-play-icon-size);
+		height: var(--puhuri-play-icon-size);
+		box-sizing: content-box;
+		padding: var(--puhuri-circle-padding);
+		border: var(--puhuri-border-width) solid var(--puhuri-color);
+		border-radius: 50%;
+		background-size: 55%;
+		background-position: 55% center;
+	}
+
+	.puhuri-listen__button:focus-visible,
+	.puhuri-player__button:focus-visible,
+	.puhuri-player__seek:focus-visible {
+		outline: var(--puhuri-focus-width) solid var(--puhuri-color);
+		outline-offset: var(--puhuri-focus-offset);
+	}
+
+	.puhuri-listen__status {
+		min-height: 1.5em;
+		margin: 0.25em 0 0;
+
+		&:empty {
+			display: none;
+		}
+
+		// Loading state: the spinner carries the visual, the text stays for
+		// screen readers only.
+		&--sr-only {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			margin: -1px;
+			padding: 0;
+			border: 0;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+	}
+
+	// Player: thin track, dark progress on the left (JS drives --puhuri-progress).
+	$played: var(--puhuri-color) var(--puhuri-progress);
+	$unplayed: var(--puhuri-track-color) var(--puhuri-progress);
+
+	.puhuri-player__seek {
+		--puhuri-progress: 0%;
+
+		display: block;
+		width: 100%;
+		height: var(--puhuri-track-height);
+		margin: 0.5em 0 1.25em;
+		padding: 0;
+		border: 0;
+		border-radius: var(--puhuri-radius);
+		appearance: none;
+		cursor: pointer;
+		background: linear-gradient(to right, $played, $unplayed);
+
+		&::-webkit-slider-thumb {
+			appearance: none;
+			width: var(--puhuri-thumb-size);
+			height: var(--puhuri-thumb-size);
+			border: 0;
+			border-radius: 50%;
+			background: var(--puhuri-color);
+		}
+
+		&::-moz-range-thumb {
+			width: var(--puhuri-thumb-size);
+			height: var(--puhuri-thumb-size);
+			border: 0;
+			border-radius: 50%;
+			background: var(--puhuri-color);
+		}
+
+		&:disabled {
+			cursor: default;
+		}
+	}
+
+	.puhuri-player__controls {
+		display: flex;
+		align-items: center;
+		gap: var(--puhuri-gap);
+	}
+
+	.puhuri-player__button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		position: relative;
+		padding: 0.25em;
+		border: 0;
+		border-radius: var(--puhuri-radius); // a round focus ring on every button
+		background: none;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+
+		&:hover:not(:disabled) {
+			opacity: var(--puhuri-hover-opacity);
+		}
+
+		// A disabled button fades to the colour of the track: the icon is drawn
+		// as a mask, so it gets exactly the same colour as the track.
+		&:disabled {
+			cursor: default;
+			color: var(--puhuri-track-color);
+
+			.puhuri-icon {
+				background: var(--puhuri-track-color);
+				-webkit-mask: var(--puhuri-icon) center / contain no-repeat;
+				mask: var(--puhuri-icon) center / contain no-repeat;
+			}
+		}
+	}
+
+	.puhuri-player__button--circled {
+		border: var(--puhuri-border-width) solid var(--puhuri-color);
+		border-radius: 50%;
+		padding: var(--puhuri-circle-padding);
+
+		.puhuri-icon {
+			width: var(--puhuri-play-icon-size);
+			height: var(--puhuri-play-icon-size);
+		}
+	}
+
+	// The number sits inside the arc of the skip icon. The arrowhead of the
+	// arc reaches into the circle from the upper left (back) or the upper
+	// right (forward), so the number is small and moved away from it. The
+	// icons are not mirrored in right-to-left languages, so neither is the move.
+	.puhuri-player__skip-num {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 0.45em;
+		font-weight: 700;
+		pointer-events: none;
+		translate: 0.15em 0.15em;
+	}
+
+	[data-action="forward"] .puhuri-player__skip-num {
+		translate: -0.15em 0.15em;
+	}
+
+	.puhuri-player__time {
+		margin-inline-start: auto;
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+@keyframes puhuri-spin {
+
+	to {
+		transform: rotate(1turn);
+	}
+}

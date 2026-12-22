@@ -1,0 +1,157 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: CircleOne Puhuri Text to Speech\n"
+"Report-Msgid-Bugs-To: https://github.com/CircleOneFI/circleone-puhuri/issues\n"
+"Last-Translator: Teemu Jönkkäri\n"
+"Language-Team: Ukrainian\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-22T07:46:07+00:00\n"
+"PO-Revision-Date: 2026-12-22T07:46:07+00:00\n"
+"Language: uk\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: circleone-puhuri\n"
+
+#: build/listen/render.php:19
+#: src/listen/render.php:19
+#: build/listen/index.js:1
+#: src/listen/edit.js:60
+msgid "Listen to the article"
+msgstr "Прослухати статтю"
+
+#: circleone-puhuri.php:280
+msgid "Post not found."
+msgstr "Запис не знайдено."
+
+#: circleone-puhuri.php:289
+msgid "PUHURI_API_KEY is not configured."
+msgstr "PUHURI_API_KEY не налаштовано."
+
+#: circleone-puhuri.php:300
+msgid "The post has no content to narrate."
+msgstr "Запис не містить вмісту для озвучення."
+
+#: circleone-puhuri.php:331
+#: circleone-puhuri.php:340
+msgid "Speech service is unavailable."
+msgstr "Сервіс мовлення недоступний."
+
+#: build/listen/index.js:1
+#: src/listen/edit.js:20
+msgid "Narrated content"
+msgstr "Озвучуваний вміст"
+
+#: build/listen/index.js:1
+#: src/listen/edit.js:22
+msgid "Include"
+msgstr "Включити"
+
+#: build/listen/index.js:1
+#: src/listen/edit.js:23
+msgid "Comma-separated CSS selectors (e.g. .article, main). Empty = whole content."
+msgstr "CSS-селектори, розділені комами (напр. .article, main). Порожньо = увесь вміст."
+
+#: build/listen/index.js:1
+#: src/listen/edit.js:33
+msgid "Exclude"
+msgstr "Виключити"
+
+#: build/listen/index.js:1
+#: src/listen/edit.js:34
+msgid "Comma-separated CSS classes that are not narrated (e.g. ads)."
+msgstr "CSS-класи, розділені комами, які не озвучуються (напр. ads)."
+
+#: build/listen/view.js:1
+#: src/listen/view.js:219
+msgid "Preparing…"
+msgstr "Підготовка…"
+
+#: build/listen/view.js:1
+#: src/listen/view.js:28
+msgid "Seek"
+msgstr "Перемотування"
+
+#: build/listen/view.js:1
+#: src/listen/view.js:29
+msgid "Play"
+msgstr "Відтворити"
+
+#: build/listen/view.js:1
+#: src/listen/view.js:30
+msgid "Pause"
+msgstr "Пауза"
+
+#: build/listen/view.js:1
+#: src/listen/view.js:31
+msgid "Skip back 15 seconds"
+msgstr "Назад на 15 секунд"
+
+#: build/listen/view.js:1
+#: src/listen/view.js:32
+msgid "Skip forward 15 seconds"
+msgstr "Вперед на 15 секунд"
+
+#: build/listen/view.js:1
+#: src/listen/view.js:33
+msgid "Playback speed"
+msgstr "Швидкість відтворення"
+
+#: build/listen/view.js:1
+#: src/listen/view.js:34
+msgid "Mute"
+msgstr "Вимкнути звук"
+
+#: build/listen/view.js:1
+#: src/listen/view.js:35
+msgid "Unmute"
+msgstr "Увімкнути звук"
+
+#: build/listen/view.js:1
+#: src/listen/view.js:238
+#: src/listen/view.js:250
+msgid "Audio could not be loaded."
+msgstr "Не вдалося завантажити аудіо."
+
+#: build/listen/block.json
+#: src/listen/block.json
+msgctxt "block title"
+msgid "Puhuri"
+msgstr "Puhuri"
+
+#: build/listen/block.json
+#: src/listen/block.json
+msgctxt "block description"
+msgid "Listen to the article as speech via the Puhuri service."
+msgstr "Слухайте статтю у вигляді мовлення через сервіс Puhuri."
+
+#. Plugin Name of the plugin
+#: circleone-puhuri.php
+msgid "CircleOne Puhuri Text to Speech"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: circleone-puhuri.php
+msgid "https://github.com/CircleOneFI/circleone-puhuri"
+msgstr ""
+
+#. Description of the plugin
+#: circleone-puhuri.php
+msgid "Adds a Listen button that reads the post aloud with the Puhuri text-to-speech service. Requires a Puhuri license key."
+msgstr "Додає кнопку прослуховування, яка читає запис уголос за допомогою сервісу синтезу мовлення Puhuri. Потрібен ліцензійний ключ Puhuri."
+
+#. Author of the plugin
+#: circleone-puhuri.php
+msgid "CircleOne"
+msgstr ""
+
+#. Author URI of the plugin
+#: circleone-puhuri.php
+msgid "https://circleone.fi/"
+msgstr ""
+
+#: build/listen/index.js:1
+#: src/listen/edit.js:49
+msgid "PUHURI_API_KEY is missing from wp-config.php. Visitors will not see the button."
+msgstr "PUHURI_API_KEY відсутній у wp-config.php. Відвідувачі не побачать кнопку."

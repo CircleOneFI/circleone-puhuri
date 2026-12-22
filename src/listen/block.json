@@ -1,0 +1,30 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "puhuri/listen",
+	"version": "0.2.0",
+	"title": "Puhuri",
+	"category": "media",
+	"icon": "controls-volumeon",
+	"description": "Listen to the article as speech via the Puhuri service.",
+	"example": {},
+	"attributes": {
+		"include": {
+			"type": "string",
+			"default": ""
+		},
+		"exclude": {
+			"type": "string",
+			"default": ""
+		}
+	},
+	"supports": {
+		"html": false
+	},
+	"textdomain": "circleone-puhuri",
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php",
+	"viewScript": "file:./view.js"
+}

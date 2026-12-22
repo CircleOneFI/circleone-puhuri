@@ -1,0 +1,31 @@
+{
+	"name": "circleone-puhuri",
+	"version": "0.2.0",
+	"description": "WordPress block that reads a post aloud with the Puhuri text-to-speech service.",
+	"author": "CircleOne / Teemu Jönkkäri",
+	"license": "GPL-2.0-or-later",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/CircleOneFI/circleone-puhuri.git"
+	},
+	"main": "build/index.js",
+	"scripts": {
+		"build": "wp-scripts build --webpack-copy-php --blocks-manifest",
+		"format": "wp-scripts format",
+		"lint:css": "wp-scripts lint-style",
+		"lint:js": "wp-scripts lint-js",
+		"packages-update": "wp-scripts packages-update",
+		"plugin-zip": "./scripts/build-plugin-zip.sh",
+		"start": "wp-scripts start --webpack-copy-php --blocks-manifest",
+		"test:php": "php -d error_reporting=E_ALL tests/run.php"
+	},
+	"dependencies": {
+		"@wordpress/block-editor": "latest",
+		"@wordpress/blocks": "latest",
+		"@wordpress/components": "latest",
+		"@wordpress/i18n": "latest"
+	},
+	"devDependencies": {
+		"@wordpress/scripts": "^38.0.1"
+	}
+}
