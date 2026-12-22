@@ -149,6 +149,49 @@ function puhuri_listen_block_attrs( WP_Post $post ) {
 }
 
 /**
+ * Tells whether an include setting is a list of simple selectors.
+ *
+ * The setting is evaluated on every listen request, and the cost of a
+ * selector depends on its form: each descendant or sibling combinator, and
+ * each `:has()`, multiplies the matching work by the nesting depth or the
+ * number of siblings of the content. So only forms whose cost stays small
+ * whatever the content is are accepted:
+ *
+ * - at most 200 characters, selectors separated by commas
+ * - type, class and id selectors, and `:not()` with one class or id
+ * - the child combinator `>`, and at most two descendant combinators (spaces)
+ *   in one selector
+ *
+ * Everything else (`:has()`, `:is()`, `:where()`, attribute selectors,
+ * pseudo-classes, `~`, `+`, `*`) is refused, and a refused setting reads
+ * nothing, like a selector that is not valid.
+ *
+ * @param string $include The block's include setting.
+ * @return bool
+ */
+function puhuri_is_simple_include( $include ) {
+	if ( mb_strlen( $include, 'UTF-8' ) > 200 ) {
+		return false;
+	}
+	foreach ( explode( ',', $include ) as $selector ) {
+		$descendant_combinators = 0;
+		foreach ( preg_split( '/\s*>\s*/', trim( $selector ) ) as $step ) {
+			$compounds               = preg_split( '/\s+/', $step );
+			$descendant_combinators += count( $compounds ) - 1;
+			foreach ( $compounds as $compound ) {
+				if ( '' === $compound || ! preg_match( '/^[\w-]*(?:[.#][\w-]+|:not\([.#][\w-]+\))*$/u', $compound ) ) {
+					return false;
+				}
+			}
+		}
+		if ( $descendant_combinators > 2 ) {
+			return false;
+		}
+	}
+	return true;
+}
+
+/**
  * Extracts the narration text from a post's rendered content.
  *
  * Applies the `the_content` filter (so page-builder output is included),
@@ -157,8 +200,9 @@ function puhuri_listen_block_attrs( WP_Post $post ) {
  * the Puhuri block's own markup) and returns plain text with block-level
  * elements separated by newlines so sentence boundaries survive.
  *
- * When `$include` is set (comma-separated CSS selectors, full querySelector
- * syntax), the scope narrows from the whole content to the matching elements.
+ * When `$include` is set (comma-separated simple CSS selectors, see
+ * puhuri_is_simple_include()), the scope narrows from the whole content to
+ * the matching elements.
  * `$exclude` (comma-separated CSS classes) drops elements inside the scope on
  * top of the built-ins.
  *
@@ -186,32 +230,33 @@ function puhuri_extract_text( WP_Post $post, $include = '', $exclude = '' ) {
 	$body = $doc->body;
 
 	// Include: narrow the scope to matching elements only. A non-empty include
-	// that matches nothing (or is not a valid selector) fails CLOSED: empty
-	// result, never the whole article.
+	// that matches nothing, is not a valid selector or is not a simple one
+	// fails CLOSED: empty result, never the whole article.
 	if ( '' !== trim( $include ) && $body ) {
-		try {
-			$matches = iterator_to_array( $doc->querySelectorAll( $include ) );
-		} catch ( DOMException $e ) {
-			$matches = array();
+		$matches = array();
+		if ( puhuri_is_simple_include( $include ) ) {
+			try {
+				$matches = iterator_to_array( $doc->querySelectorAll( $include ) );
+			} catch ( DOMException $e ) {
+				$matches = array();
+			}
 		}
 
 		$scope = $doc->createElement( 'div' );
+		// Matches come in document order, so a match is nested in an earlier
+		// one exactly when the last kept match contains it. Nested matches are
+		// skipped: moving them would duplicate or reorder the text.
+		$outer = null;
 		foreach ( $matches as $node ) {
-			// Skip document containers and nodes whose ancestor already matched
-			// (moving those would duplicate or reorder the text).
+			if ( $outer && $outer->contains( $node ) ) {
+				continue;
+			}
+			$outer = $node;
+			// Document containers are not moved, and nothing inside them is.
 			if ( in_array( strtolower( $node->nodeName ), array( 'body', 'html' ), true ) ) {
 				continue;
 			}
-			$ancestor_matched = false;
-			foreach ( $matches as $other ) {
-				if ( $other !== $node && $other->contains( $node ) ) {
-					$ancestor_matched = true;
-					break;
-				}
-			}
-			if ( ! $ancestor_matched ) {
-				$scope->appendChild( $node );
-			}
+			$scope->appendChild( $node );
 		}
 		while ( $body->firstChild ) {
 			$body->removeChild( $body->firstChild );

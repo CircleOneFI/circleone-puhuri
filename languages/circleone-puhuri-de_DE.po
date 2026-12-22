@@ -1,70 +1,105 @@
 msgid ""
 msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: de_DE\n"
+"Language-Team: German\n"
+"Last-Translator: Teemu Jönkkäri\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: 2026-12-22T10:58:23+00:00\n"
+"POT-Creation-Date: 2026-12-22T07:46:07+00:00\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: CircleOne Puhuri Text to Speech\n"
 "Report-Msgid-Bugs-To: https://github.com/CircleOneFI/circleone-puhuri/issues\n"
-"Last-Translator: Teemu Jönkkäri\n"
-"Language-Team: German\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T07:46:07+00:00\n"
-"PO-Revision-Date: 2026-12-22T07:46:07+00:00\n"
-"Language: de_DE\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: circleone-puhuri\n"
+"X-Generator: WP-CLI 2.12.0\n"
+
+#. Plugin Name of the plugin
+#: circleone-puhuri.php:3
+msgid "CircleOne Puhuri Text to Speech"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: circleone-puhuri.php:4
+msgid "https://github.com/CircleOneFI/circleone-puhuri"
+msgstr ""
+
+#. Description of the plugin
+#: circleone-puhuri.php:5
+msgid "Adds a Listen button that reads the post aloud with the Puhuri text-to-speech service. Requires a Puhuri license key."
+msgstr "Fügt eine Anhören-Schaltfläche hinzu, die den Beitrag mit dem Sprachdienst Puhuri vorliest. Erfordert einen Puhuri-Lizenzschlüssel."
+
+#. Author of the plugin
+#: circleone-puhuri.php:9
+msgid "CircleOne"
+msgstr ""
+
+#. Author URI of the plugin
+#: circleone-puhuri.php:10
+msgid "https://circleone.fi/"
+msgstr ""
 
 #: build/listen/render.php:19
 #: src/listen/render.php:19
 #: build/listen/index.js:1
-#: src/listen/edit.js:60
+#: src/listen/edit.js:75
 msgid "Listen to the article"
 msgstr "Artikel anhören"
 
-#: circleone-puhuri.php:280
+#: circleone-puhuri.php:338
 msgid "Post not found."
 msgstr "Beitrag nicht gefunden."
 
-#: circleone-puhuri.php:289
+#: circleone-puhuri.php:347
 msgid "PUHURI_API_KEY is not configured."
 msgstr "PUHURI_API_KEY ist nicht konfiguriert."
 
-#: circleone-puhuri.php:300
+#: circleone-puhuri.php:358
 msgid "The post has no content to narrate."
 msgstr "Der Beitrag hat keinen Inhalt zum Vorlesen."
 
-#: circleone-puhuri.php:331
-#: circleone-puhuri.php:340
+#: circleone-puhuri.php:389
+#: circleone-puhuri.php:398
 msgid "Speech service is unavailable."
 msgstr "Der Sprachdienst ist nicht verfügbar."
 
 #: build/listen/index.js:1
-#: src/listen/edit.js:20
+#: src/listen/edit.js:21
 msgid "Narrated content"
 msgstr "Vorgelesener Inhalt"
 
 #: build/listen/index.js:1
-#: src/listen/edit.js:22
+#: src/listen/edit.js:24
 msgid "Include"
 msgstr "Einschließen"
 
 #: build/listen/index.js:1
-#: src/listen/edit.js:23
+#: src/listen/edit.js:27
 msgid "Comma-separated CSS selectors (e.g. .article, main). Empty = whole content."
 msgstr "Durch Kommas getrennte CSS-Selektoren (z. B. .article, main). Leer = gesamter Inhalt."
 
 #: build/listen/index.js:1
-#: src/listen/edit.js:33
+#: src/listen/edit.js:32
+msgid "Allowed: tag, .class and #id selectors, :not(.class), the child combinator > and at most two descendant combinators (a space) in one selector, e.g. .article .body p. Other selectors read nothing."
+msgstr "Erlaubt: Element-, .class- und #id-Selektoren, :not(.class), der Kindkombinator > und höchstens zwei Nachfahrenkombinatoren (ein Leerzeichen) in einem Selektor, z. B. .article .body p. Andere Selektoren lesen nichts vor."
+
+#: build/listen/index.js:1
+#: src/listen/edit.js:44
 msgid "Exclude"
 msgstr "Ausschließen"
 
 #: build/listen/index.js:1
-#: src/listen/edit.js:34
+#: src/listen/edit.js:45
 msgid "Comma-separated CSS classes that are not narrated (e.g. ads)."
 msgstr "Durch Kommas getrennte CSS-Klassen, die nicht vorgelesen werden (z. B. ads)."
 
+#: build/listen/index.js:1
+#: src/listen/edit.js:60
+msgid "PUHURI_API_KEY is missing from wp-config.php. Visitors will not see the button."
+msgstr "PUHURI_API_KEY fehlt in der wp-config.php. Besucher sehen den Button nicht."
+
 #: build/listen/view.js:1
-#: src/listen/view.js:219
+#: src/listen/view.js:228
 msgid "Preparing…"
 msgstr "Wird vorbereitet …"
 
@@ -109,8 +144,8 @@ msgid "Unmute"
 msgstr "Stummschaltung aufheben"
 
 #: build/listen/view.js:1
-#: src/listen/view.js:238
-#: src/listen/view.js:250
+#: src/listen/view.js:247
+#: src/listen/view.js:259
 msgid "Audio could not be loaded."
 msgstr "Audio konnte nicht geladen werden."
 
@@ -125,33 +160,3 @@ msgstr "Puhuri"
 msgctxt "block description"
 msgid "Listen to the article as speech via the Puhuri service."
 msgstr "Den Artikel als Sprache über den Puhuri-Dienst anhören."
-
-#. Plugin Name of the plugin
-#: circleone-puhuri.php
-msgid "CircleOne Puhuri Text to Speech"
-msgstr ""
-
-#. Plugin URI of the plugin
-#: circleone-puhuri.php
-msgid "https://github.com/CircleOneFI/circleone-puhuri"
-msgstr ""
-
-#. Description of the plugin
-#: circleone-puhuri.php
-msgid "Adds a Listen button that reads the post aloud with the Puhuri text-to-speech service. Requires a Puhuri license key."
-msgstr "Fügt eine Anhören-Schaltfläche hinzu, die den Beitrag mit dem Sprachdienst Puhuri vorliest. Erfordert einen Puhuri-Lizenzschlüssel."
-
-#. Author of the plugin
-#: circleone-puhuri.php
-msgid "CircleOne"
-msgstr ""
-
-#. Author URI of the plugin
-#: circleone-puhuri.php
-msgid "https://circleone.fi/"
-msgstr ""
-
-#: build/listen/index.js:1
-#: src/listen/edit.js:49
-msgid "PUHURI_API_KEY is missing from wp-config.php. Visitors will not see the button."
-msgstr "PUHURI_API_KEY fehlt in der wp-config.php. Besucher sehen den Button nicht."

@@ -203,6 +203,72 @@ test(
 	}
 );
 
+/**
+ * A post whose listen block has this include setting.
+ */
+function content_with_include( string $include, string $html ): string {
+	return '<!-- wp:puhuri/listen ' . json_encode( array( 'include' => $include ), JSON_UNESCAPED_UNICODE ) . ' /-->' . $html;
+}
+
+test(
+	'listen: the simple include selectors read what they match, in the order of the page',
+	function (): void {
+		$html  = '<section id="story"><p class="a">Yksi.</p><div class="b"><p>Kaksi.</p></div><p class="meta">Kolme.</p></section>'
+			. '<article><div class="wrap"><div class="inner"><p>Neljä.</p><p class="meta">Viisi.</p></div></div></article>';
+		$cases = array(
+			'.a, .b'               => "Yksi.\nKaksi.",
+			'.b, .a'               => "Yksi.\nKaksi.",
+			'#story > p'           => "Yksi.\nKolme.",
+			'div.b'                => 'Kaksi.',
+			'article p:not(.meta)' => 'Neljä.',
+			'article .wrap p'      => "Neljä.\nViisi.",
+			'p, section'           => "Yksi.\nKaksi.\nKolme.\nNeljä.\nViisi.",
+			'section > div > p'    => 'Kaksi.',
+		);
+
+		foreach ( $cases as $include => $expected ) {
+			WP_Stub::reset();
+			assert_same( $expected, narrated( content_with_include( $include, $html ) ), "include \"{$include}\":" );
+		}
+	}
+);
+
+test(
+	'listen: an include selector whose cost the content can multiply reads nothing, and nothing is sent',
+	function (): void {
+		the_site_has_a_license_key();
+		$html    = '<section><div><div><p class="a">Yksi.</p><p>Kaksi.</p></div></div></section>';
+		$refused = array(
+			'div:has(p)',
+			':is(section, article) p',
+			':where(section) p',
+			'p ~ p',
+			'p + p',
+			'section div div p',
+			'p[class]',
+			'p:first-child',
+			'p:not(.a, .b)',
+			'*',
+			rtrim( str_repeat( 'p,', 101 ), ',' ),
+		);
+
+		foreach ( $refused as $include ) {
+			assert_error( 'puhuri_no_text', 400, ask_for_audio( a_post( content_with_include( $include, $html ) ) ) );
+		}
+		assert_same( array(), WP_Stub::$requests );
+	}
+);
+
+test(
+	'listen: an include selector of 200 characters is still read',
+	function (): void {
+		$include = rtrim( str_repeat( 'p,', 100 ), ',' ) . ' ';
+
+		assert_same( 200, strlen( $include ) );
+		assert_same( 'Yksi.', narrated( content_with_include( $include, '<p>Yksi.</p>' ) ) );
+	}
+);
+
 test(
 	'listen: the block\'s exclude setting leaves out elements with those classes',
 	function (): void {

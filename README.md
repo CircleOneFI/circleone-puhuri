@@ -45,8 +45,19 @@ The block name, its settings and the `PUHURI_API_KEY` constant are the same, so 
 
 By default the whole content of the post is read. The block's sidebar has two settings:
 
-- **Include**: CSS selectors separated by commas, for example `.article, main`. Only the matching elements are read. The full selector syntax of `querySelector` works, for example `#story > p` or `article p:not(.meta)`. If nothing matches, or the selector is not valid, nothing is read: the plugin never falls back to the whole post.
+- **Include**: CSS selectors separated by commas, for example `.article, main`. Only the matching elements are read. If nothing matches, or the selector is not valid or not allowed, nothing is read: the plugin never falls back to the whole post.
 - **Exclude**: CSS classes separated by commas, for example `ad`. Elements with these classes are left out.
+
+Include takes simple selectors, at most 200 characters in all:
+
+| Allowed | Example |
+|---|---|
+| tag, class and id selectors, also combined | `main`, `.article`, `#story`, `div.body` |
+| `:not()` with one class or id | `article p:not(.meta)` |
+| the child combinator `>` | `#story > p` |
+| at most two descendant combinators (spaces) in one selector | `.article .body p` |
+
+Other forms read nothing: `:has()`, `:is()`, `:where()`, attribute selectors such as `p[class]`, pseudo-classes such as `:first-child`, the sibling combinators `~` and `+`, and `*`. The setting is evaluated on every listen request, and these forms can take a long time on some content.
 
 These are always left out: `pre`, `code`, `figcaption`, `table`, elements with the class `puhuri-skip` and the Puhuri block itself. To skip a single element, give it the class `puhuri-skip`.
 

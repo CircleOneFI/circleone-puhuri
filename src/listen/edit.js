@@ -22,10 +22,19 @@ export default function Edit( { attributes, setAttributes } ) {
 				>
 					<TextControl
 						label={ __( 'Include', 'circleone-puhuri' ) }
-						help={ __(
-							'Comma-separated CSS selectors (e.g. .article, main). Empty = whole content.',
-							'circleone-puhuri'
-						) }
+						help={
+							<>
+								{ __(
+									'Comma-separated CSS selectors (e.g. .article, main). Empty = whole content.',
+									'circleone-puhuri'
+								) }
+								<br />
+								{ __(
+									'Allowed: tag, .class and #id selectors, :not(.class), the child combinator > and at most two descendant combinators (a space) in one selector, e.g. .article .body p. Other selectors read nothing.',
+									'circleone-puhuri'
+								) }
+							</>
+						}
 						value={ include }
 						onChange={ ( value ) =>
 							setAttributes( { include: value } )
