@@ -4,7 +4,7 @@ Tags:              block, tts, audio, accessibility
 Requires at least: 7.2
 Requires PHP:      8.4
 Tested up to:      7.2
-Stable tag:        0.3.0
+Stable tag:        0.3.1
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,9 @@ Puhuri is a paid service of CircleOne. The button works only on a site that has 
 If the site has the earlier Puhuri Blocks plugin, deactivate it before activating this one and delete it afterwards. Blocks already on pages keep working.
 
 == Changelog ==
+
+= 0.3.1 =
+* An update is offered with a "circleone-signed:" address that only this plugin's own signature check can download. If the plugin is not loaded when the update is installed (deactivated, not network active on a site of a network, wp --skip-plugins), the update fails instead of being installed unchecked.
 
 = 0.3.0 =
 * Updates are installed only when their zip carries the maintainer's signature for that release, checked over the downloaded file before WordPress installs it. A release without a signature is not offered, and the zip of an older release attached to a newer one is refused.
