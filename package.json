@@ -1,6 +1,6 @@
 {
 	"name": "circleone-puhuri",
-	"version": "0.2.2",
+	"version": "0.3.0",
 	"description": "WordPress block that reads a post aloud with the Puhuri text-to-speech service.",
 	"author": "CircleOne / Teemu Jönkkäri",
 	"license": "GPL-2.0-or-later",
