@@ -37,7 +37,11 @@ fi
 mkdir "$work/src"
 git archive "$tag" | tar -x -C "$work/src"
 echo "Building $slug.zip from $tag with Node $(node --version) (the workflow uses Node 24)."
-( cd "$work/src" && npm ci --no-audit --no-fund && npm run plugin-zip )
+# Dependency code runs in this build: give it no signing agent, no tokens and
+# not the real home directory (npm keeps its cache), and run no install scripts.
+mkdir "$work/home"
+build_env=( env -i "PATH=$PATH" "HOME=$work/home" "npm_config_cache=$HOME/.npm" "LANG=${LANG:-C}" )
+( cd "$work/src" && "${build_env[@]}" npm ci --ignore-scripts --no-audit --no-fund && "${build_env[@]}" npm run plugin-zip )
 
 gh release download "$tag" --repo "$repo" --pattern "$slug.zip" --dir "$work/release"
 mkdir "$work/released" "$work/local"
