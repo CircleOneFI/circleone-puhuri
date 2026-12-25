@@ -31,6 +31,8 @@ Without the key the block prints nothing for visitors, and the editor shows a no
 
 After that new versions show up in WordPress's updates. The check asks GitHub for the latest release at most once an hour, and "Check again" asks at once. The repository is public, so the plugin needs no token and has none.
 
+The plugin installs an update only when its zip carries the maintainer's signature, made for exactly that release of this plugin with a key whose public half is in `GitHub_Updater::RELEASE_KEYS`. The signature is checked over the downloaded zip before WordPress installs it, so write access to the repository is not enough to publish an update to sites, and the zip of an older release attached to a newer one is refused.
+
 ### Moving from the earlier Puhuri Blocks plugin
 
 Version 0.2.0 installs into a new folder, `circleone-puhuri`, so WordPress treats it as a new plugin. On the site:
@@ -169,7 +171,7 @@ wp i18n make-json languages --no-purge
 
 ## Releasing
 
-A release is a pushed tag of the form `vX.Y.Z`:
+A release starts with a pushed tag of the form `vX.Y.Z`:
 
 1. Change the version number in four places: `circleone-puhuri.php` (the `Version` line), `readme.txt` (the `Stable tag` line), `src/listen/block.json` and `package.json` (run `npm install --package-lock-only` so that `package-lock.json` follows).
 2. Write the changes under the new version's heading in the Changelog section of `readme.txt`. They become the release notes.
@@ -180,7 +182,17 @@ git tag v0.2.0
 git push origin main v0.2.0
 ```
 
-The tag starts the workflow `.github/workflows/release.yml`. It checks that the tag matches all four version numbers, runs the tests, builds the zip and publishes it as a GitHub release. Installed plugins find the new version in their next update check.
+4. When the Release workflow has finished, sign and publish the release:
+
+```bash
+bin/sign-release.sh v0.2.0
+```
+
+The tag starts the workflow `.github/workflows/release.yml`. It checks that the tag points to a commit on `main` and matches all four version numbers, runs the tests, builds the zip and makes a draft GitHub release of it with the software bills of materials. A draft is never offered to sites.
+
+`bin/sign-release.sh` checks that the release is still a draft and that the tag is the pushed tag on `main`. It then builds the zip again on your computer from the tag alone: it exports the tag to a temporary folder, runs `npm ci` and `npm run plugin-zip` there and leaves this checkout's `node_modules/` and `build/` alone. It compares that zip with the draft's zip: outside `build/` both must hold the same files with the same bytes, or nothing is signed. Inside `build/` the two differ, because webpack gives other output on Linux than on a Mac, so the script only lists those differences. It signs its own zip with the key git signs commits with (`ssh-keygen -Y sign`, never bytes downloaded from GitHub), checks the signature with the tag's own `GitHub_Updater`, replaces the draft's zip with its own, uploads `circleone-puhuri.zip.sig` and publishes the release. The software bills of materials stay as the workflow made them. Installed plugins find the new version in their next update check.
+
+So the published zip's `build/` comes from the maintainer's computer, not from the workflow. The signature means that the maintainer built and approved exactly this zip for exactly this release of this plugin: sites refuse a zip without it, a zip signed for another release or another plugin, and a zip changed after signing. Write access to the repository alone is not enough to publish an update to sites.
 
 The zip holds only what the plugin needs on a site: the main file, `readme.txt`, `LICENSE`, the icons' license, `build/`, `includes/` and the compiled translations in `languages/`.
 

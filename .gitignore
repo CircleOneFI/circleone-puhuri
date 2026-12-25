@@ -25,6 +25,8 @@ node_modules/
 
 # Output of `wp-scripts plugin-zip`
 *.zip
+# Bytes the signature fixtures sign
+!/tests/fixtures/signature/circleone-puhuri.zip
 
 # dotenv environment variables file
 .env

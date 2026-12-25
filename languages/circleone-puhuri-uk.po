@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Ukrainian\n"
 "Last-Translator: Teemu Jönkkäri\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-22T10:58:23+00:00\n"
+"PO-Revision-Date: 2026-12-25T09:32:30+00:00\n"
 "POT-Creation-Date: 2026-12-22T07:46:07+00:00\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "Project-Id-Version: CircleOne Puhuri Text to Speech\n"
@@ -62,6 +62,10 @@ msgstr "Запис не містить вмісту для озвучення."
 #: circleone-puhuri.php:398
 msgid "Speech service is unavailable."
 msgstr "Сервіс мовлення недоступний."
+
+#: includes/class-github-updater.php:293
+msgid "The update was not installed because its signature is missing or does not match."
+msgstr "Оновлення не встановлено, тому що його підпис відсутній або не збігається."
 
 #: build/listen/index.js:1
 #: src/listen/edit.js:21

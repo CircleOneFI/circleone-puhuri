@@ -22,6 +22,12 @@ final class WP_Stub {
 	public static array $http = array();
 	/** Requests made: address and arguments. */
 	public static array $requests = array();
+	/** Address => body that download_url() saves to a file. */
+	public static array $downloads = array();
+	/** Addresses download_url() was asked for. */
+	public static array $downloaded = array();
+	/** Files download_url() saved that wp_delete_file() has not deleted. */
+	public static array $saved_downloads = array();
 	/** The WordPress the site runs. */
 	public static string $wp_version = '7.2';
 	/** Post types a visitor can open on the site. */
@@ -43,6 +49,14 @@ final class WP_Stub {
 		self::$transients    = array();
 		self::$http          = array();
 		self::$requests      = array();
+		self::$downloads     = array();
+		self::$downloaded    = array();
+		foreach ( self::$saved_downloads as $file ) {
+			if ( is_file( $file ) ) {
+				unlink( $file );
+			}
+		}
+		self::$saved_downloads = array();
 		self::$viewable_post_types = array( 'post', 'page' );
 		self::$passwords_given     = array();
 		self::$wp_version          = '7.2';
@@ -270,6 +284,27 @@ function wp_remote_get( string $url, array $args = array() ): array|WP_Error {
 
 function wp_remote_post( string $url, array $args = array() ): array|WP_Error {
 	return wp_remote_get( $url, $args );
+}
+
+/**
+ * As WordPress: the body of the address in a temporary file, or a WP_Error.
+ */
+function download_url( string $url, int $timeout = 300 ): string|WP_Error {
+	WP_Stub::$downloaded[] = $url;
+	if ( ! isset( WP_Stub::$downloads[ $url ] ) ) {
+		return new WP_Error( 'http_404', 'Not Found' );
+	}
+	$file = (string) tempnam( sys_get_temp_dir(), 'puhuri-download-' );
+	file_put_contents( $file, WP_Stub::$downloads[ $url ] );
+	WP_Stub::$saved_downloads[] = $file;
+	return $file;
+}
+
+function wp_delete_file( string $file ): void {
+	if ( is_file( $file ) ) {
+		unlink( $file );
+	}
+	WP_Stub::$saved_downloads = array_values( array_diff( WP_Stub::$saved_downloads, array( $file ) ) );
 }
 
 function wp_remote_retrieve_response_code( array|WP_Error $response ): int|string {
