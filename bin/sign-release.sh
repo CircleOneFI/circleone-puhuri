@@ -8,9 +8,9 @@
 # maintainer's computer with the key git signs commits with. It builds the zip
 # here from the tag (npm ci and npm run plugin-zip in a temporary folder, as
 # the workflow does), signs that zip, never bytes from GitHub, and replaces
-# the draft's zip with it. Outside build/ the workflow's zip must hold the same
-# files with the same bytes. Inside build/ the two builds differ (webpack on
-# Linux and on a Mac), so those differences are only listed.
+# the draft's zip with it. The workflow's zip must hold the same files with
+# the same bytes, build/ included: a clean npm ci of the same lock file builds
+# the same build/ here as in the workflow, so any difference is refused.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -48,10 +48,10 @@ mkdir "$work/released" "$work/local"
 unzip -q "$work/release/$slug.zip" -d "$work/released"
 unzip -q "$work/src/$slug.zip" -d "$work/local"
 
-outside_build() {
-	( cd "$1" && find . ! -type d ! -path "./$slug/build/*" | LC_ALL=C sort )
+files() {
+	( cd "$1" && find . ! -type d | LC_ALL=C sort )
 }
-if ! diff <(outside_build "$work/released") <(outside_build "$work/local") >"$work/lists.diff"; then
+if ! diff <(files "$work/released") <(files "$work/local") >"$work/lists.diff"; then
 	echo "The zip of the draft release holds other files than $tag built here. Not signed:" >&2
 	cat "$work/lists.diff" >&2
 	exit 1
@@ -61,14 +61,10 @@ while IFS= read -r file; do
 	if ! cmp -s "$work/released/$file" "$work/local/$file"; then
 		changed="$changed  $file"$'\n'
 	fi
-done < <(outside_build "$work/local")
+done < <(files "$work/local")
 if [ -n "$changed" ]; then
 	printf 'These files of the draft release differ from %s built here. Not signed:\n%s' "$tag" "$changed" >&2
 	exit 1
-fi
-if ! diff -rq "$work/released/$slug/build" "$work/local/$slug/build" >"$work/build.diff" 2>&1; then
-	echo "For information: build/ differs between the workflow's zip and the one built here, which is signed:"
-	cat "$work/build.diff"
 fi
 
 key="$(git config --get user.signingkey)"

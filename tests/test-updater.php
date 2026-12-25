@@ -5,6 +5,8 @@ use CircleOne\Puhuri\GitHub_Updater;
 const TEST_REPO        = 'CircleOneFI/circleone-puhuri';
 const TEST_PLUGIN_BASE = 'circleone-puhuri/circleone-puhuri.php';
 const TEST_PACKAGE     = 'https://github.com/CircleOneFI/circleone-puhuri/releases/download/v0.2.0/circleone-puhuri.zip';
+/** The package as the update check offers it: only this plugin's download filter can fetch it. */
+const TEST_OFFERED     = 'circleone-signed:' . TEST_PACKAGE;
 
 /** A file of tests/fixtures/signature: bytes signed with ssh-keygen -Y sign and a throwaway key. */
 function signature_fixture( string $name ): string {
@@ -50,7 +52,7 @@ test(
 		$update = updater()->check( false, array(), TEST_PLUGIN_BASE );
 
 		assert_same( '0.2.0', $update['version'] );
-		assert_same( TEST_PACKAGE, $update['package'] );
+		assert_same( TEST_OFFERED, $update['package'] );
 		assert_same( 'circleone-puhuri', $update['slug'] );
 		assert_same( 'https://github.com/CircleOneFI/circleone-puhuri', $update['url'] );
 		assert_same( array( 'https://api.github.com/repos/CircleOneFI/circleone-puhuri/releases/latest' ), array_column( WP_Stub::$requests, 'url' ) );
@@ -284,7 +286,7 @@ test(
 			),
 		);
 
-		assert_same( $package, updater()->check( false, array(), TEST_PLUGIN_BASE )['package'] );
+		assert_same( 'circleone-signed:' . $package, updater()->check( false, array(), TEST_PLUGIN_BASE )['package'] );
 	}
 );
 
@@ -320,7 +322,7 @@ test(
 
 		assert_same( 'CircleOne Puhuri Text to Speech', $info->name );
 		assert_same( '0.2.0', $info->version );
-		assert_same( TEST_PACKAGE, $info->download_link );
+		assert_same( TEST_OFFERED, $info->download_link );
 		assert_same( '8.4', $info->requires_php );
 		assert_same( '7.2', $info->requires );
 		assert_same( '<p>Fixed the &lt;player&gt;.</p>', $info->sections['changelog'] );
@@ -435,7 +437,7 @@ test(
  * when it is null, at $package.sig.
  */
 function update_download( string $package, ?string $signature = null, array $hook_extra = array() ): mixed {
-	WP_Stub::$downloads = array( $package => signature_fixture( 'circleone-puhuri.zip' ) );
+	WP_Stub::$downloads = array( (string) preg_replace( '#^circleone-signed:#', '', $package ) => signature_fixture( 'circleone-puhuri.zip' ) );
 	WP_Stub::$http      = array(
 		array(
 			'response' => array( 'code' => null === $signature ? 404 : 200 ),
@@ -448,13 +450,17 @@ function update_download( string $package, ?string $signature = null, array $hoo
 test(
 	'signature: an update is installed only when its zip carries the maintainer\'s signature for its release',
 	function (): void {
-		$file = update_download( TEST_PACKAGE, signature_fixture( 'release.sig' ) );
+		foreach ( array( TEST_OFFERED, TEST_PACKAGE ) as $package ) {
+			WP_Stub::$downloaded = array();
+			WP_Stub::$requests   = array();
+			$file                = update_download( $package, signature_fixture( 'release.sig' ) );
 
-		assert_same( true, is_string( $file ), 'the downloaded zip is installed:' );
-		assert_same( signature_fixture( 'circleone-puhuri.zip' ), file_get_contents( $file ) );
-		assert_same( array( TEST_PACKAGE ), WP_Stub::$downloaded );
-		assert_same( array( TEST_PACKAGE . '.sig' ), array_column( WP_Stub::$requests, 'url' ) );
-		unlink( $file );
+			assert_same( true, is_string( $file ), $package . ': the downloaded zip is installed:' );
+			assert_same( signature_fixture( 'circleone-puhuri.zip' ), file_get_contents( $file ) );
+			assert_same( array( TEST_PACKAGE ), WP_Stub::$downloaded );
+			assert_same( array( TEST_PACKAGE . '.sig' ), array_column( WP_Stub::$requests, 'url' ) );
+			unlink( $file );
+		}
 	}
 );
 
@@ -543,5 +549,23 @@ test(
 		assert_same( false, $valid( crafted_signature( $file, 'sha1' ) ), 'sha1:' );
 		assert_same( false, $valid( crafted_signature( $file, 'sha512', 'ssh-rsa' ) ), 'a key that is not Ed25519:' );
 		assert_same( false, $valid( crafted_signature( $file, 'sha512', 'ssh-ed25519', 'x' ) ), 'bytes after the signature:' );
+	}
+);
+
+test(
+	'signature: without this plugin\'s download filter WordPress cannot fetch the offered package',
+	function (): void {
+		WP_Stub::$http = array( release_response() );
+		$package       = updater()->check( false, array(), TEST_PLUGIN_BASE )['package'];
+
+		// A deactivated plugin, a site of a network where it is not network active, wp --skip-plugins:
+		// WordPress then downloads the package itself, and download_url() takes only web addresses.
+		WP_Stub::$downloads = array(
+			TEST_PACKAGE => signature_fixture( 'circleone-puhuri.zip' ),
+			$package     => signature_fixture( 'circleone-puhuri.zip' ),
+		);
+		assert_same( true, is_wp_error( download_url( $package ) ), 'download_url() refuses it:' );
+		assert_same( array(), WP_Stub::$saved_downloads, 'nothing was saved:' );
+		assert_same( false, file_exists( $package ), 'nor is it a local file:' );
 	}
 );
